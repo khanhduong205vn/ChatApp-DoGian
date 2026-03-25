@@ -1,0 +1,248 @@
+# PROJECT DOCUMENTATION - Chat App Flutter
+=============================================
+
+## A. KỸ THUẬT (TECHNICAL REQUIREMENTS)
+
+### 1. Ngôn ngữ & Framework
+- **Ngôn ngữ**: Dart
+- **Framework**: Flutter
+
+### 2. Cơ sở dữ liệu (Database)
+- **Thư viện**: sqflite ^2.3.0
+- **Cơ sở dữ liệu**: SQLite (SQLite Database)
+- **Tên database**: chat_app.db
+- **Các bảng (Tables)**:
+  * Table `users`:
+    - id (INTEGER PRIMARY KEY AUTOINCREMENT)
+    - name (TEXT)
+    - email (TEXT UNIQUE)
+    - password (TEXT)
+    - isAdmin (INTEGER - 0/1)
+  
+  * Table `messages`:
+    - id (INTEGER PRIMARY KEY AUTOINCREMENT)
+    - conversationId (TEXT)
+    - sender (TEXT)
+    - content (TEXT)
+    - timestamp (INTEGER)
+    - imagePath (TEXT)
+- **Service**: DBService (lib/services/db_service.dart)
+- **Dữ liệu tồn tại sau khi tắt/mở app**: ✅ Có (SQLite persists)
+
+### 3. Lưu trữ cục bộ (Local Storage)
+- **shared_preferences**: ^2.2.2
+  * Sử dụng trong ThemeProvider để lưu trữ:
+    - Chế độ Sáng/Tối (Dark/Light Mode)
+    - Key: 'theme_mode'
+- **Hive & Hive Flutter**: ^2.2.3 / ^1.1.0
+  * HiveService (lib/services/hive_service.dart)
+  * HiveChatService (lib/services/hive_chat_service.dart)
+  * UserModel sử dụng @HiveType annotation
+
+### 4. Quản lý trạng thái (State Management)
+- **Provider**: ^6.1.1
+- **Pattern**: MVVM (Model-View-ViewModel)
+- **Các Provider/ViewModel**:
+  * ThemeProvider (lib/providers/theme_provider.dart) - Quản lý theme
+  * AuthViewModel (lib/viewmodels/auth_viewmodel.dart) - Đăng nhập/đăng ký
+  * UserViewModel (lib/viewmodels/user_viewmodel.dart) - Quản lý user
+  * ChatViewModel (lib/viewmodels/chat_viewmodel.dart) - Quản lý chat
+  * DashboardViewModel (lib/viewmodels/dashboard_viewmodel.dart) - Thống kê
+
+---
+
+## B. NGHIỆP VỤ (BUSINESS REQUIREMENTS)
+
+### 1. Thêm (Create)
+- **Màn hình**: RegisterScreen (lib/views/register_screen.dart)
+- **Form nhập liệu**:
+  * TextFormField cho: Name, Email, Password, Confirm Password
+  * Checkbox cho: Đăng ký quyền Admin
+- **Validate**:
+  * Name: Không được rỗng
+  * Email: Không được rỗng, định dạng email hợp lệ (RegExp)
+  * Password: Không được rỗng, tối thiểu 6 ký tự
+  * Confirm Password: Phải khớp với password
+- **Lưu vào SQLite**: DBService.insertUser()
+
+### 2. Xem (Read)
+- **Màn hình Danh sách**: 
+  * UserListScreen (lib/views/user_list_screen.dart) - Danh sách user
+  * ChatScreen (lib/views/chat_screen.dart) - Tin nhắn chat
+- **Hiển thị dạng**: ListView
+- **Tìm kiếm/Lọc**: ✅ Có
+  * TextField tìm kiếm theo name hoặc email
+  * Hàm setSearchQuery() trong UserViewModel
+- **Xem chi tiết (Detail Screen)**:
+  * UserDetailScreen (lib/views/user_detail_screen.dart)
+  * Hiển thị đầy đủ thông tin: name, email, password, role
+
+### 3. Sửa (Update)
+- **Màn hình**: UserDetailScreen (lib/views/user_detail_screen.dart)
+- **Load dữ liệu cũ**: TextEditingController với giá trị ban đầu từ widget.user
+- **Cập nhật**: UserViewModel.updateUser() → DBService.updateUser()
+
+### 4. Xóa (Delete)
+- **Màn hình**: UserDetailScreen (lib/views/user_detail_screen.dart)
+- **Hộp thoại xác nhận (AlertDialog)**: ✅ Có
+  * Tiêu đề: "Xác nhận xóa"
+  * Nội dung: "Bạn có chắc chắn muốn xóa người dùng này không?"
+  * Nút Hủy: Đóng dialog
+  * Nút Xóa: Thực hiện xóa
+- **Xóa**: UserViewModel.deleteUser() → DBService.deleteUser()
+
+---
+
+## C. GIAO DIỆN & MÃ NGUỒN (UI/UX & CODE)
+
+### 1. Số lượng màn hình
+- **Tổng cộng: 07 màn hình chức năng**:
+  1. LoginScreen - Đăng nhập
+  2. RegisterScreen - Đăng ký
+  3. DashboardScreen - Trang chủ Admin (Quản lý)
+  4. UserListScreen - Danh sách người dùng
+  5. UserDetailScreen - Chi tiết/Sửa/Xóa người dùng
+  6. ChatScreen - Chat
+  7. AdminScreen - Thống kê
+
+### 2. UI/UX
+- **Thiết kế**: Material Design 3 (useMaterial3: true)
+- **Giao diện hiện đại**:
+  * Gradient backgrounds
+  * Rounded corners (BorderRadius)
+  * Shadows và elevation
+  * Custom card designs
+- **Màu sắc**:
+  * Primary: #6366F1 (Indigo)
+  * Secondary: #8B5CF6 (Purple)
+  * Tertiary: #EC4899 (Pink)
+  * Light theme: White/Light gray backgrounds
+  * Dark theme: Dark gray (#1F2937, #111827)
+- **Không bị vỡ giao diện**: 
+  * Sử dụng Expanded, SingleChildScrollView
+  * Padding và Margin hợp lý
+  * Responsive layouts
+- **Loading Indicator**: ✅ Có
+  * CircularProgressIndicator
+  * _loading state trong các màn hình
+
+### 3. Tổ chức Code (Clean Architecture)
+- **Cấu trúc thư mục**:
+```
+lib/
+├── main.dart                    # Entry point
+├── models/                      # Data models (M)
+│   ├── user_model.dart
+│   ├── user_model.g.dart
+│   └── message_model.dart
+├── views/screens/               # UI Screens (V)
+│   ├── login_screen.dart
+│   ├── register_screen.dart
+│   ├── dashboard_screen.dart
+│   ├── user_list_screen.dart
+│   ├── user_detail_screen.dart
+│   ├── chat_screen.dart
+│   ├── chat_detail_screen.dart
+│   ├── admin_screen.dart
+│   └── new_chat_screen.dart
+├── viewmodels/                  # Business Logic (VM)
+│   ├── auth_viewmodel.dart
+│   ├── user_viewmodel.dart
+│   ├── chat_viewmodel.dart
+│   └── dashboard_viewmodel.dart
+├── services/                    # Data Services
+│   ├── db_service.dart          # SQLite operations
+│   ├── prefs_service.dart       # SharedPreferences
+│   ├── hive_service.dart       # Hive storage
+│   └── hive_chat_service.dart
+├── providers/                   # State Providers
+│   └── theme_provider.dart     # Theme state
+```
+
+- **Code sạch**:
+  * Đặt tên biến/hàm rõ ràng (camelCase)
+  * Tên class viết hoa đầu (PascalCase)
+  * Tách biệt logic và giao diện (MVVM)
+  * Sử dụng Future/async-await cho các thao tác bất đồng bộ
+
+---
+
+## D. CÁC PACKAGE SỬ DỤNG (DEPENDENCIES)
+
+```yaml
+dependencies:
+  flutter:
+    sdk: flutter
+  hive: ^2.2.3                    # Local database (NoSQL)
+  hive_flutter: ^1.1.0            # Hive Flutter integration
+  sqflite: ^2.3.0                 # SQLite database
+  path: ^1.8.0                   # Path utilities
+  path_provider: ^2.1.1         # Get app directories
+  share_plus: ^7.2.1             # Share functionality
+  cupertino_icons: ^1.0.8        # iOS icons
+  image_picker: ^1.0.7            # Pick images
+  fl_chart: ^0.64.0              # Charts for statistics
+  shared_preferences: ^2.2.2    # Key-value storage
+  provider: ^6.1.1               # State management
+```
+
+---
+
+## E. TÍNH NĂNG BỔ SUNG
+
+1. **Dark/Light Theme Toggle**: 
+   - Switch trong LoginScreen
+   - IconButton trong DashboardScreen
+   - Lưu vào SharedPreferences
+
+2. **Animation**:
+   - FadeAnimation, SlideAnimation trong Login/Register
+   - AnimationController trong Dashboard
+
+3. **Thống kê (AdminScreen)**:
+   - Biểu đồ với fl_chart
+   - Số liệu: tổng tin nhắn, cuộc trò chuyện, tin nhắn hôm nay
+
+4. **Chat functionality**:
+   - Gửi tin nhắn
+   - Hiển thị tin nhắn theo thời gian
+   - Chia sẽ hình ảnh (image_picker, share_plus)
+
+---
+
+## F. XÁC NHẬN HOÀN THÀNH
+
+| Yêu cầu | Trạng thái | Ghi chú |
+|---------|------------|---------|
+| Ngôn ngữ Dart & Flutter | ✅ Hoàn thành | Flutter SDK ^3.10.7 |
+| Database sqflite | ✅ Hoàn thành | SQLite với 2 bảng |
+| Dữ liệu tồn tại sau tắt app | ✅ Hoàn thành | SQLite persists |
+| Local Storage shared_preferences | ✅ Hoàn thành | Theme mode storage |
+| State Management Provider | ✅ Hoàn thành | MVVM pattern |
+| Thêm (Create) với Validate | ✅ Hoàn thành | RegisterScreen |
+| Xem (Read) ListView + Search | ✅ Hoàn thành | UserListScreen |
+| Xem chi tiết (Detail) | ✅ Hoàn thành | UserDetailScreen |
+| Sửa (Update) | ✅ Hoàn thành | UserDetailScreen |
+| Xóa (Delete) với AlertDialog | ✅ Hoàn thành | UserDetailScreen |
+| Tối thiểu 04 màn hình | ✅ Hoàn thành | 07 màn hình |
+| Material Design 3 | ✅ Hoàn thành | useMaterial3: true |
+| Loading Indicator | ✅ Hoàn thành | CircularProgressIndicator |
+| Clean Code / MVVM | ✅ Hoàn thành | models/views/viewmodels/services |
+
+---
+
+## G. TÀI KHOẢN MẶC ĐỊNH
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@example.com | admin123 | Admin |
+| user1@example.com | user123 | User |
+
+---
+
+Document created: $(date)
+Version: 1.0.0
+
+1.	Tính năng nâng cao: Tích hợp Firebase (Authentication hoặc Firestore) để đồng bộ dữ liệu (Sync) hoặc làm tính năng đăng nhập (kết hợp với SQLite offline).
+2.	Biểu đồ: Sử dụng thư viện vẽ biểu đồ (Charts) để thống kê dữ liệu.
+3.	Animation: Sử dụng Hero Animation hoặc các hiệu ứng chuyển cảnh mượt mà.
