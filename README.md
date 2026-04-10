@@ -5,12 +5,8 @@
 ## Giới thiệu
 
 Ứng dụng Chat Đơn Giản là dự án bài tập lớn môn **Lập Trình Mobile** tại Trường Đại học Đại Nam.  
-**Nhóm thực hiện:** Nhóm 15  
-- Hà Huy Khánh Dương (11771020207)  
-- Nguyễn Hà Phương (11771020555)  
-- Nguyễn Thị Hiền (11771020253)  
+**Nhóm thực hiện:** 
 
-**Giảng viên hướng dẫn:** Ths. Lê Thái Bảo  
 
 Ứng dụng được xây dựng bằng **Flutter/Dart**, mô phỏng một app chat cơ bản hoạt động **offline** với lưu trữ cục bộ bằng SQLite. Hỗ trợ đăng ký/đăng nhập, chat văn bản/hình ảnh, quản lý hội thoại, và dashboard admin.
 
@@ -157,11 +153,6 @@ lib/
 - [Flutter Docs](https://docs.flutter.dev/)
 - [sqflite](https://pub.dev/packages/sqflite)
 - Báo cáo chi tiết: `1771020207_HaHuyKhanhDuong_LapTrinhMobile.pdf`
-
-## 👥 Liên hệ
-Nhóm 15 - Khoa CNTT, ĐH Đại Nam  
-Hà Nội, 2026
-
 ---
 
 **Cảm ơn quý thầy cô và bạn bè đã hỗ trợ!** 🎉
